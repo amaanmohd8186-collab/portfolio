@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohd Amaan Siddiqui — Portfolio</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0c10;color:#e8e6e1;font:16px/1.6 system-ui,-apple-system,sans-serif}
+  #loader{position:fixed;inset:0;display:grid;place-items:center;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div id="loader">Loading portfolio…</div>
+<script>
+(function(){
+  "use strict";
+  var PARTS=["p-00","p-01","p-02","p-03","p-04","p-05","p-06","p-07"];
+  /* Known corrections for the stored base64 chunks (idempotent, each occurs exactly once) */
+  var FIX=[
+    ["JeGfx7NZFAMPD1+TXROJ2aGMzA6S/DyhNn5BDLl3QRXUbfZ9PrPxbvhgVGhlvBsPke3333BuSGX1","JeCfx7NZFAMPD1+TXROJ2aGMzA6S/DyhNn5BDLl3QRXUbfZ9PrPxbvhgVGhlvBsPke3333BuSGX1"],
+    ["FyqHJErMeEq5Q","FyqHJErMeEq5"],
+    ["go0HC7ry","Qgo0HC7ry"],
+    ["VEaJAb2dHqu","VEaJAb2dHquQ"],
+    ["YVAkzoa","YVAkzoab"],
+    ["k0nwTK6Yf/DMpIpXc7EYm9CH0TgabTNrz01r","k0nwTK6Yh/DMpIpXc7EYm9CH0TgabTNrz01r"]
+  ];
+  function fail(msg){
+    document.getElementById("loader").textContent = "Failed to load portfolio: " + msg;
+  }
+  async function run(){
+    try{
+      var chunks=[];
+      for(var i=0;i<PARTS.length;i++){
+        var r=await fetch("parts/"+PARTS[i]+".b64",{cache:"no-store"});
+        if(!r.ok) throw new Error("cannot fetch "+PARTS[i]);
+        chunks.push(await r.text());
+      }
+      var b64=chunks.join("").replace(/\s+/g,"");
+      FIX.forEach(function(f){ b64=b64.split(f[0]).join(f[1]); });
+      var bin=atob(b64);
+      var bytes=new Uint8Array(bin.length);
+      for(var j=0;j<bin.length;j++) bytes[j]=bin.charCodeAt(j);
+      if(typeof DecompressionStream==="undefined") throw new Error("browser too old (no DecompressionStream)");
+      var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      var html=await new Response(stream).text();
+      if(html.indexOf("<!DOCTYPE html")!==0 && html.indexOf("<html")<0) throw new Error("integrity check failed");
+      document.open();
+      document.write(html);
+      document.close();
+    }catch(e){ fail(e && e.message ? e.message : e); }
+  }
+  run();
+})();
+</script>
+</body>
+</html>
